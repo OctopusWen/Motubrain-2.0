@@ -1,0 +1,30 @@
+{
+  "views": [
+    {"name": "cam_high", "source": "head_camera", "view_id": 0, "area": 120000, "multiple": 16},
+    {"name": "cam_left_wrist", "source": "left_camera", "view_id": 1, "area": 30000, "multiple": 16},
+    {"name": "cam_right_wrist", "source": "right_camera", "view_id": 2, "area": 30000, "multiple": 16}
+  ],
+  "latent_frames": 4,
+  "observed_frames": 1,
+  "action_steps": 24,
+  "patch_size": 1,
+  "rope_mode": "per_view",
+  "geometry_layers": [10, 12, 14, 16, 18, 20, 22, 24],
+  "geometry_size": [280, 504],
+  "action": {
+    "fields": [
+      {"name": "left_eef", "kind": "eef_camera", "model_offset": 7},
+      {"name": "left_gripper", "kind": "linear", "model_offset": 16, "width": 1, "wire_scale": 1000, "wire_clip": [0, 70]},
+      {"name": "right_eef", "kind": "eef_camera", "model_offset": 24},
+      {"name": "right_gripper", "kind": "linear", "model_offset": 33, "width": 1, "wire_scale": 1000, "wire_clip": [0, 70]}
+    ],
+    "prediction_only_indices": [0, 1, 2, 3, 4, 5, 17, 18, 19, 20, 21, 22],
+    "normalization": {
+      "file": "pt3_stats.json",
+      "embodiment": "cobot_magic",
+      "quantile": "q99",
+      "epsilon": 0.001,
+      "clip": [-5, 5]
+    }
+  }
+}

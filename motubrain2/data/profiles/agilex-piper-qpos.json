@@ -1,0 +1,97 @@
+{
+  "views": [
+    {
+      "name": "cam_high",
+      "source": "head_camera",
+      "view_id": 0,
+      "area": 120000,
+      "multiple": 16
+    },
+    {
+      "name": "cam_left_wrist",
+      "source": "left_camera",
+      "view_id": 1,
+      "area": 30000,
+      "multiple": 16
+    },
+    {
+      "name": "cam_right_wrist",
+      "source": "right_camera",
+      "view_id": 2,
+      "area": 30000,
+      "multiple": 16
+    }
+  ],
+  "latent_frames": 4,
+  "observed_frames": 1,
+  "action_steps": 24,
+  "patch_size": 1,
+  "rope_mode": "per_view",
+  "geometry_layers": [
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24
+  ],
+  "geometry_size": [
+    280,
+    504
+  ],
+  "action": {
+    "fields": [
+      {
+        "name": "left_qpos",
+        "kind": "relative",
+        "model_offset": 0,
+        "width": 6
+      },
+      {
+        "name": "left_gripper",
+        "kind": "linear",
+        "model_offset": 16,
+        "width": 1,
+        "wire_scale": 0.001,
+        "wire_clip": [
+          0,
+          0.07
+        ]
+      },
+      {
+        "name": "right_qpos",
+        "kind": "relative",
+        "model_offset": 17,
+        "width": 6
+      },
+      {
+        "name": "right_gripper",
+        "kind": "linear",
+        "model_offset": 33,
+        "width": 1,
+        "wire_scale": 0.001,
+        "wire_clip": [
+          0,
+          0.07
+        ]
+      }
+    ],
+    "normalization": "agilex-piper-action-stats.json"
+  },
+  "rwi": {
+    "state_dim": 14,
+    "action_dim": 14,
+    "state_reference": true,
+    "prompt_template": "{instruction}",
+    "camera_extrinsic": "none",
+    "history": "single",
+    "requires_action_stats": true,
+    "wire_config": {
+      "video_action_rate": 2,
+      "video_length": 1,
+      "image_format": "raw"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "video_dim": 8,
+  "action_dim": 6,
+  "text_dim": 24,
+  "width": 64,
+  "heads": 4,
+  "depth": 2,
+  "ffn_dim": 128
+}

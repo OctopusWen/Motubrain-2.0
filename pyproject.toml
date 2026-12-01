@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "motubrain2"
+version = "0.1.0"
+description = "World-action model inference for Motubrain 2.0"
+requires-python = ">=3.10"
+license = "CC-BY-NC-SA-4.0"
+dependencies = [
+    "torch>=2.9",
+    "safetensors>=0.4.3",
+    "diffusers>=0.35.2,<1",
+    "transformers>=4.57,<6",
+    "huggingface-hub>=0.34",
+    "tokenizers>=0.22",
+    "accelerate>=1",
+    "sentencepiece>=0.2",
+    "numpy>=1.24",
+    "pillow>=10",
+    "scipy>=1.11",
+    "av>=13",
+    "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+geometry = [
+    "depth-anything-3 @ git+https://github.com/ByteDance-Seed/Depth-Anything-3.git@3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+]
+lerobot = ["lerobot>=0.5,<0.8", "draccus"]
+fa4-b200-cu13 = [
+    "flash-attn-4[cu13]==4.0.0b19; sys_platform == 'linux'",
+    "nvidia-cutlass-dsl[cu13]==4.5.2; sys_platform == 'linux'",
+]
+fa4-cu13 = ["flash-attn-4[cu13]==4.0.0b26; sys_platform == 'linux'"]
+mxfp8 = ["flashinfer-python==0.7.5"]
+
+[tool.setuptools.packages.find]
+include = ["motubrain2", "motubrain2.*"]
+
+[tool.setuptools.package-data]
+"motubrain2.data" = ["profiles/*.json"]
+"motubrain2.tools" = ["tiny.json"]
