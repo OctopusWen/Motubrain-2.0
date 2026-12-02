@@ -17,8 +17,7 @@ The examples use a writable deployment directory at `/srv/motubrain`. Substitute
 ```bash
 git clone https://github.com/shengshu-ai/Motubrain-2.0.git /srv/motubrain/Motubrain-2.0
 git -C /srv/motubrain/Motubrain-2.0 checkout --detach refs/tags/snapshot-2026-12-01
-git clone https://github.com/shengshu-ai/RealWorldInference.git /srv/motubrain/RealWorldInference
-git -C /srv/motubrain/RealWorldInference checkout --detach 81d12f9635bbe5183be9567e3d432f5e9d925eaf
+git clone --branch main https://github.com/shengshu-ai/RealWorldInference.git /srv/motubrain/RealWorldInference
 python -m pip install -e '/srv/motubrain/Motubrain-2.0[geometry]' websockets opencv-python-headless
 ```
 
@@ -62,7 +61,7 @@ For **MXFP8** on an RTX 5090, install the native `[geometry,mxfp8]` extras in th
 
 ## 3. Connect the S1 and check readiness
 
-On a new **robot** installation, repeat the RealWorldInference clone and checkout from step 1. Source ROS 2 Humble and the installed Astribot SDK, activate the robot client environment, and install its dependencies. Open the tunnel from the S1 using the GPU host’s SSH alias in place of `gpu-host`. Reuse an existing forward if it points to this Nano server.
+On a new **robot** installation, clone the RealWorldInference `main` branch as in step 1. Source ROS 2 Humble and the installed Astribot SDK, activate the robot client environment, and install its dependencies. Open the tunnel from the S1 using the GPU host’s SSH alias in place of `gpu-host`. Reuse an existing forward if it points to this Nano server.
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -105,7 +104,7 @@ Use the S1’s read-only sensor monitor to check one fresh, decoded RGB frame fr
 
 Reuse the deployment’s synchronous Cartesian end-effector configuration. For a fresh robot checkout, copy `/srv/motubrain/RealWorldInference/configs/robots/astribot_s1/eef_rtc.py` to `/srv/motubrain/RealWorldInference/eef_sync.py`. In the copy, set `ASYNC_MODE = "sync"` and both `gripper_left_full_close_threshold` and `gripper_right_full_close_threshold` to `20.0`.
 
-Check the outgoing gripper conversion in the robot deployment before motion. In the pinned RWI controller, the below-threshold branch passes the intermediate value through. For Nano, set the assignment in `AstribotS1Robot._apply_eef_gripper_full_close` to `out[..., index] = np.where(value >= threshold, 100.0, 0.0)`. The following hardware-free check covers both grippers at and below the threshold. [S1 controller source](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/hardware/astribot_s1/controller.py)
+Check the outgoing gripper conversion in the robot deployment before motion. In the RWI controller, the below-threshold branch passes the intermediate value through. For Nano, set the assignment in `AstribotS1Robot._apply_eef_gripper_full_close` to `out[..., index] = np.where(value >= threshold, 100.0, 0.0)`. The following hardware-free check covers both grippers at and below the threshold. [S1 controller source](https://github.com/shengshu-ai/RealWorldInference/blob/main/controllers/hardware/astribot_s1/controller.py)
 
 ```bash
 cd /srv/motubrain/RealWorldInference

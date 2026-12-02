@@ -2,11 +2,11 @@
 
 SGLang serves the Base-AgileX-Piper checkpoint on the GPU host. It takes three RGB views, a task instruction and the current joint state, then returns 24 waypoints for two arms. RealWorldInference (RWI) runs the synchronous joint controller on the robot. A GPU-side bridge connects its WebSocket client to the SGLang HTTP endpoint. [Model](https://huggingface.co/GensPI/Motubrain2.0-Base-AgileX-Piper) · [Official cookbook](https://github.com/sgl-project/sglang/blob/c006cc6a87aabf70d5bde4b48a6aa531e624ec08/docs/cookbook/vla/GensPI/Motubrain-2.0.mdx) · [SGLang action API](https://github.com/sgl-project/sglang/blob/c006cc6a87aabf70d5bde4b48a6aa531e624ec08/examples/runtime/multimodal/motubrain2.md)
 
-Use RealWorldInference at [`81d12f9`](https://github.com/shengshu-ai/RealWorldInference/tree/81d12f9635bbe5183be9567e3d432f5e9d925eaf) for checkpoint contract support. Use the profile and statistics from the same pinned PiPER snapshot as the weights.
+Use the [RealWorldInference `main` branch](https://github.com/shengshu-ai/RealWorldInference/tree/main) for checkpoint contract support. Use the profile and statistics from the same pinned PiPER snapshot as the weights.
 
 ## 1. Prepare the GPU policy
 
-The checkpoint predicts six relative joint coordinates and one absolute gripper width per arm. The decoded wire order is left joints, left gripper, right joints, right gripper. Joint targets are in radians and gripper widths are in metres. The checkpoint-specific profile formats the instruction as plain task text and reads its training normalization from the adjacent file. [PiPER qpos profile](https://huggingface.co/GensPI/Motubrain2.0-Base-AgileX-Piper/blob/main/agilex-piper-qpos.json) · [PiPER action statistics](https://huggingface.co/GensPI/Motubrain2.0-Base-AgileX-Piper/blob/main/agilex-piper-action-stats.json) · [RWI wire units](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/hardware/piper/data_wrapper.py)
+The checkpoint predicts six relative joint coordinates and one absolute gripper width per arm. The decoded wire order is left joints, left gripper, right joints, right gripper. Joint targets are in radians and gripper widths are in metres. The checkpoint-specific profile formats the instruction as plain task text and reads its training normalization from the adjacent file. [PiPER qpos profile](https://huggingface.co/GensPI/Motubrain2.0-Base-AgileX-Piper/blob/main/agilex-piper-qpos.json) · [PiPER action statistics](https://huggingface.co/GensPI/Motubrain2.0-Base-AgileX-Piper/blob/main/agilex-piper-action-stats.json) · [RWI wire units](https://github.com/shengshu-ai/RealWorldInference/blob/main/controllers/hardware/piper/data_wrapper.py)
 
 ```text
 On the GPU host, install the official SGLang Diffusion checkout (c006cc6a87aa) and the native Motubrain
@@ -32,7 +32,7 @@ decoded action chunk with 55 padded model coordinates.
 
 The upstream integration replayed a 16-coordinate PiPER profile. Use the 14-coordinate joint profile above when comparing against this checkpoint on your hardware.
 
-Before replay, run `python -m policy.check_backend_contract sglang` in the backend environment with `--model` pointing to the model directory and `--contract` pointing to the snapshot’s `sampling.json`. Pass the serving pipeline JSON with `--config`. [RealWorldInference backend checks](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/docs/motubrain2-backends.md)
+Before replay, run `python -m policy.check_backend_contract sglang` in the backend environment with `--model` pointing to the model directory and `--contract` pointing to the snapshot’s `sampling.json`. Pass the serving pipeline JSON with `--config`. [RealWorldInference backend checks](https://github.com/shengshu-ai/RealWorldInference/blob/main/docs/motubrain2-backends.md)
 
 ## 2. Replay one recorded observation
 
@@ -57,7 +57,7 @@ absolute difference and any mask mismatch.
 
 For live control, set `binary_gripper=True` in the `qpos_sync_pt3` preset used by the launcher on this robot. The controller binarizes both gripper widths after interpolation. Keep the decoded widths in metres when comparing policy outputs.
 
-The standard RWI client preset uses synchronous qpos control for both arms, with 7 Hz waypoints and a 50 Hz controller. The RWI-to-SGLang bridge runs on the GPU host. [PiPER client preset](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/configs/robots/piper/qpos_sync_pt3.py) · [SGLang bridge example for Astribot](astribot-s1.md#2-connect-rwi-to-the-sglang-action-endpoint)
+The standard RWI client preset uses synchronous qpos control for both arms, with 7 Hz waypoints and a 50 Hz controller. The RWI-to-SGLang bridge runs on the GPU host. [PiPER client preset](https://github.com/shengshu-ai/RealWorldInference/blob/main/configs/robots/piper/qpos_sync_pt3.py) · [SGLang bridge example for Astribot](astribot-s1.md#2-connect-rwi-to-the-sglang-action-endpoint)
 
 ```text
 Configure a GPU-side RWI protocol-v1 bridge for the PiPER profile above.

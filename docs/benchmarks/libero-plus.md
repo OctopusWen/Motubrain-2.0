@@ -4,7 +4,7 @@ LIBERO-Plus measures whether a policy can still solve the same manipulation task
 
 ## Preparation
 
-- **Simulator.** Install the official LIBERO-Plus fork in your simulator environment and download its additional scene assets. Confirm that the LIBERO configuration points to this checkout and that the extracted objects and textures are in its asset directory. [Simulator installation](https://github.com/sylvestf/LIBERO-plus#installation)
+- **Simulator.** Install the official LIBERO-Plus fork in your simulator environment and download its additional scene assets. Confirm that the LIBERO configuration points to this checkout and that the extracted objects and textures are in its asset directory. [Simulator installation](https://github.com/sylvestf/LIBERO-plus#%EF%B8%8F-installation)
 - **Policy.** Use a CUDA environment with the Motubrain geometry dependencies, Wan VAE, T5Gemma and DA3. Obtain the benchmark-specific student bundle with its architecture configuration, the LIBERO action normalization, and the matching robot profile. [Policy installation](../usage.md#installation) · [Profile and observation format](../usage.md#bring-your-own-data)
 - **Rollout adapter.** Supply a LIBERO evaluation loop that passes simulator observations to the policy and executes the decoded actions. The commands below check the Motubrain side of that interface. This repository does not ship a LIBERO-Plus rollout launcher or the benchmark weights.
 
@@ -42,7 +42,7 @@ PYTHON
 ```
 
 1. Start with one variant. Reset the simulator to its supplied initial state, clear the episode's camera history and reset the policy. Pass the variant's instruction and latest observations to the policy. Execute actions in order, refresh the camera history, and request the next chunk until success or timeout.
-2. Repeat for the Spatial, Object, Goal and Long suites. Set `num_trials_per_task=1` as specified by LIBERO-Plus. Each variant gets one rollout. Preserve the variant ID and success flag so a resumed run can identify missing or duplicated trials. [Official evaluation instructions](https://github.com/sylvestf/LIBERO-plus#evaluation)
+2. Repeat for the Spatial, Object, Goal and Long suites. Set `num_trials_per_task=1` as specified by LIBERO-Plus. Each variant gets one rollout. Preserve the variant ID and success flag so a resumed run can identify missing or duplicated trials. [Official evaluation instructions](https://github.com/sylvestf/LIBERO-plus#-evaluation)
 3. Check coverage across all 40 base tasks and seven perturbations: robot initial state, language, lighting, background, sensor noise, object layout and camera viewpoint. Compute overall success as successful variants divided by **10,030**. Use the benchmark's classification to break the same outcomes down by perturbation.
 
 ## Reference checkpoint

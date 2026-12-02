@@ -127,7 +127,7 @@ or vLLM-Omni Motubrain adapter that does not forward this option, set
 
 For the native inference CLI, pass the release directory to `--model` and the profile named in the `io_contract` object of its `sampling.json` to `--profile`. Keep any normalization files beside that profile and supply the final encoder text in the observation.
 
-For the RealWorldInference policy server, pass the complete snapshot to `--model`. It selects the profile for a single-embodiment release automatically and checks the weight, action mask and normalization before listening. Send raw task text from the client. For a legacy checkpoint without a contract, pass its known matching profile with `--profile`. RWI logs that it cannot verify the pairing. [RWI server](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/policy/policy_server.py)
+For the RealWorldInference policy server, pass the complete snapshot to `--model`. It selects the profile for a single-embodiment release automatically and checks the weight, action mask and normalization before listening. Send raw task text from the client. For a legacy checkpoint without a contract, pass its known matching profile with `--profile`. RWI logs that it cannot verify the pairing. [RWI server](https://github.com/shengshu-ai/RealWorldInference/blob/main/policy/policy_server.py)
 
 For a training snapshot, run `python -m motubrain2.checkpoints.convert` on a compute node and allow space for both copies of the weights.
 

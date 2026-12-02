@@ -4,7 +4,7 @@ The RoboCasa365 simulator sends camera frames, robot state and the task instruct
 
 ## Preparation
 
-Use RealWorldInference at [`81d12f9`](https://github.com/shengshu-ai/RealWorldInference/tree/81d12f9635bbe5183be9567e3d432f5e9d925eaf). Download a complete model snapshot at a single Hub revision. RWI reads `io_contract` from the snapshot’s `sampling.json` and verifies the selected profile before serving.
+Use the [RealWorldInference `main` branch](https://github.com/shengshu-ai/RealWorldInference/tree/main). Download a complete model snapshot at a single Hub revision. RWI reads `io_contract` from the snapshot’s `sampling.json` and verifies the selected profile before serving.
 
 - Linux host with an NVIDIA GPU. The MuJoCo simulator renders through EGL.
 - Policy code and server — [Motubrain-2.0](https://github.com/shengshu-ai/Motubrain-2.0) and [RealWorldInference](https://github.com/shengshu-ai/RealWorldInference)
@@ -27,7 +27,7 @@ One 96 GB GPU (RTX PRO 6000 class) held both the policy server and the simulator
 
 ## 1. Create the two environments
 
-**Simulator environment.** robocasa pins its own NumPy, MuJoCo and robosuite versions, so give it a separate Python 3.11 environment. Follow the [RoboCasa365 adapter guide](https://github.com/shengshu-ai/RealWorldInference/tree/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/simulation/robocasa365) in RealWorldInference. It lists the supported robocasa and robosuite commits, the kitchen asset download (about 23 GB) and the EGL packages.
+**Simulator environment.** robocasa pins its own NumPy, MuJoCo and robosuite versions, so give it a separate Python 3.11 environment. Follow the [RoboCasa365 adapter guide](https://github.com/shengshu-ai/RealWorldInference/tree/main/controllers/simulation/robocasa365) in RealWorldInference. It lists the supported robocasa and robosuite commits, the kitchen asset download (about 23 GB) and the EGL packages.
 
 **Policy environment.** Use Python 3.10 or later and CUDA-enabled PyTorch 2.9 or later, as in the [inference guide](../usage.md#installation). Install this repository with the geometry extra and the server dependencies:
 
@@ -95,4 +95,4 @@ A run is finished when `results_merged.json` in the output directory has `"compl
 | `policy server ... is not reachable` | Check `logs/policy0.log` in the output directory; raise `--policy-timeout` if the model is still loading |
 | `"complete": false` | Read `problems` and `missing_tasks` in `results_merged.json`, then the worker logs |
 
-For simulator installation errors, see the troubleshooting table in the [RoboCasa365 adapter guide](https://github.com/shengshu-ai/RealWorldInference/tree/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/simulation/robocasa365).
+For simulator installation errors, see the troubleshooting table in the [RoboCasa365 adapter guide](https://github.com/shengshu-ai/RealWorldInference/tree/main/controllers/simulation/robocasa365).

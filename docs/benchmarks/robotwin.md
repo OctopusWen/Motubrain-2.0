@@ -4,7 +4,7 @@ The RoboTwin 2.0 simulator sends camera frames, end-effector poses, the head-cam
 
 ## Preparation
 
-Use RealWorldInference at [`81d12f9`](https://github.com/shengshu-ai/RealWorldInference/tree/81d12f9635bbe5183be9567e3d432f5e9d925eaf). Download a complete model snapshot at a single Hub revision. RWI reads `io_contract` from the snapshot’s `sampling.json` and verifies the selected profile before serving.
+Use the [RealWorldInference `main` branch](https://github.com/shengshu-ai/RealWorldInference/tree/main). Download a complete model snapshot at a single Hub revision. RWI reads `io_contract` from the snapshot’s `sampling.json` and verifies the selected profile before serving.
 
 - Linux host with an NVIDIA GPU. The SAPIEN simulator renders through Vulkan.
 - Policy code and server — [Motubrain-2.0](https://github.com/shengshu-ai/Motubrain-2.0) and [RealWorldInference](https://github.com/shengshu-ai/RealWorldInference)
@@ -36,7 +36,7 @@ The BF16 policy weights alone take about 39 GB, so 24 GB and 32 GB GPUs cannot h
 
 ## 1. Create the two environments
 
-**Simulator environment.** RoboTwin pins its own torch, SAPIEN, mplib and curobo stack, so give it a separate Python 3.10 environment. Follow the [RoboTwin 2.0 adapter guide](https://github.com/shengshu-ai/RealWorldInference/tree/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/simulation/robotwin) in RealWorldInference. It lists the supported RoboTwin commit, the asset download (about 16 GB), the curobo build and the Vulkan requirements.
+**Simulator environment.** RoboTwin pins its own torch, SAPIEN, mplib and curobo stack, so give it a separate Python 3.10 environment. Follow the [RoboTwin 2.0 adapter guide](https://github.com/shengshu-ai/RealWorldInference/tree/main/controllers/simulation/robotwin) in RealWorldInference. It lists the supported RoboTwin commit, the asset download (about 16 GB), the curobo build and the Vulkan requirements.
 
 **Policy environment.** Use Python 3.10 or later and CUDA-enabled PyTorch 2.9 or later, as in the [inference guide](../usage.md#installation). Install this repository with the geometry extra and the server dependencies:
 
@@ -114,4 +114,4 @@ A run is finished when `results_merged.json` in the output directory has `"compl
 | `policy server ... is not reachable` | Check `logs/policy0.log` in the output directory; raise `--policy-timeout` if the model is still loading |
 | `"complete": false` | Read `problems` in `results_merged.json`, then the worker logs |
 
-For simulator installation errors such as Vulkan, curobo or asset problems, see the troubleshooting table in the [RoboTwin 2.0 adapter guide](https://github.com/shengshu-ai/RealWorldInference/tree/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/simulation/robotwin).
+For simulator installation errors such as Vulkan, curobo or asset problems, see the troubleshooting table in the [RoboTwin 2.0 adapter guide](https://github.com/shengshu-ai/RealWorldInference/tree/main/controllers/simulation/robotwin).

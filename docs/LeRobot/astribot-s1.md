@@ -17,9 +17,7 @@ git -C /opt/astribot/src/Motubrain-2.0-LeRobot fetch origin refs/pull/5568/head
 git -C /opt/astribot/src/Motubrain-2.0-LeRobot checkout --detach 3ca8bb1f6c89a3a4dd35a707b86520ef4d6b5691
 git clone git@github.com:shengshu-ai/Motubrain-2.0.git /opt/astribot/src/Motubrain-2.0
 git -C /opt/astribot/src/Motubrain-2.0 checkout refs/tags/snapshot-2026-12-01
-git clone git@github.com:shengshu-ai/RealWorldInference.git /opt/astribot/src/RealWorldInference
-git -C /opt/astribot/src/RealWorldInference fetch origin refs/pull/2/head
-git -C /opt/astribot/src/RealWorldInference checkout 81d12f9635bbe5183be9567e3d432f5e9d925eaf
+git clone --branch main git@github.com:shengshu-ai/RealWorldInference.git /opt/astribot/src/RealWorldInference
 uv venv --python 3.12 /opt/astribot/venvs/lerobot
 uv pip install --python /opt/astribot/venvs/lerobot/bin/python --torch-backend=auto \
   -e '/opt/astribot/src/Motubrain-2.0-LeRobot[motubrain2]' \
@@ -34,7 +32,7 @@ Use the saved Distill snapshot or local Hub cache for the requested revision. It
 | T5Gemma | `/opt/astribot/assets/t5_gemma_model_9b`, including weights, configuration and tokenizer |
 | DA3 Large | `/opt/astribot/assets/da3/da3_large_config.json` and `/opt/astribot/assets/da3/da3_large.safetensors` |
 
-Use the S1 profile and its adjacent statistics from that Distill snapshot for the export. Supply this S1's separate **head-camera mount calibration** at `/opt/astribot/calibration/s1-head-camera.json`. RWI expects the mount transform in a JSON `matrix` field. It combines this matrix with live torso and head joint angles to obtain the camera-to-base transform. [Normalization profile](https://huggingface.co/GensPI/Motubrain2.0-Distill/blob/main/astribot_s1_profile.json) · [RWI camera geometry](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/policy/policies/motubrain2/astribot_camera.py)
+Use the S1 profile and its adjacent statistics from that Distill snapshot for the export. Supply this S1's separate **head-camera mount calibration** at `/opt/astribot/calibration/s1-head-camera.json`. RWI expects the mount transform in a JSON `matrix` field. It combines this matrix with live torso and head joint angles to obtain the camera-to-base transform. [Normalization profile](https://huggingface.co/GensPI/Motubrain2.0-Distill/blob/main/astribot_s1_profile.json) · [RWI camera geometry](https://github.com/shengshu-ai/RealWorldInference/blob/main/policy/policies/motubrain2/astribot_camera.py)
 
 Export once to a new directory outside the input assets tree. The resulting bundle contains policy weights, LeRobot config, processors, encoder assets and the S1 controller profile and statistics. Keep a record of the input checkpoint and asset revisions with it. [LeRobot exporter](https://github.com/huggingface/lerobot/blob/3ca8bb1f6c89a3a4dd35a707b86520ef4d6b5691/src/lerobot/policies/motubrain2/export.py)
 
@@ -51,7 +49,7 @@ PYTHONPATH=/opt/astribot/src/RealWorldInference /opt/astribot/venvs/lerobot/bin/
 
 ## Bridge LeRobot to the robot's WebSocket
 
-The S1 client speaks RWI's direct WebSocket protocol. Save the following adapter as **`/opt/astribot/bridge/lerobot_s1.py`** on the GPU host. It uses RWI's S1 prompt, camera geometry and action checks, with one LeRobot model per server process. [LeRobot inference](https://github.com/huggingface/lerobot/blob/3ca8bb1f6c89a3a4dd35a707b86520ef4d6b5691/src/lerobot/policies/motubrain2/modeling_motubrain2.py) · [RWI policy adapter](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/policy/policies/motubrain2/policy.py)
+The S1 client speaks RWI's direct WebSocket protocol. Save the following adapter as **`/opt/astribot/bridge/lerobot_s1.py`** on the GPU host. It uses RWI's S1 prompt, camera geometry and action checks, with one LeRobot model per server process. [LeRobot inference](https://github.com/huggingface/lerobot/blob/3ca8bb1f6c89a3a4dd35a707b86520ef4d6b5691/src/lerobot/policies/motubrain2/modeling_motubrain2.py) · [RWI policy adapter](https://github.com/shengshu-ai/RealWorldInference/blob/main/policy/policies/motubrain2/policy.py)
 
 ```python
 from types import SimpleNamespace
@@ -145,7 +143,7 @@ print("Recorded S1 chunk passed. Native reference compared:", reference.is_file(
 PY
 ```
 
-Start the server on the GPU in a persistent terminal or service. The server binds to loopback and accepts one session at a time. Confirm the reported LeRobot bundle and sampler, then wait for `Listening on ws://127.0.0.1:8765` before checking the tunnel. If another service owns the port, report the conflict. [RWI server CLI](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/policy/serve_policy.py)
+Start the server on the GPU in a persistent terminal or service. The server binds to loopback and accepts one session at a time. Confirm the reported LeRobot bundle and sampler, then wait for `Listening on ws://127.0.0.1:8765` before checking the tunnel. If another service owns the port, report the conflict. [RWI server CLI](https://github.com/shengshu-ai/RealWorldInference/blob/main/policy/serve_policy.py)
 
 ```bash
 cd /opt/astribot/src/RealWorldInference
@@ -157,12 +155,10 @@ HF_HUB_OFFLINE=1 /opt/astribot/venvs/lerobot/bin/python -m policy.serve_policy \
 
 ## Configure the S1
 
-On the S1, install or reuse the RWI checkout at the same pinned commit. Source ROS 2 Humble, this S1's Astribot SDK and the Python environment that can import both. The SDK environment path below is an example. Install the client dependencies into that environment. Keep the motion client idle while preparing the robot.
+On the S1, install or reuse the RWI checkout on `main` at the same commit as the GPU host. Source ROS 2 Humble, this S1's Astribot SDK and the Python environment that can import both. The SDK environment path below is an example. Install the client dependencies into that environment. Keep the motion client idle while preparing the robot.
 
 ```bash
-git clone git@github.com:shengshu-ai/RealWorldInference.git /opt/astribot/src/RealWorldInference
-git -C /opt/astribot/src/RealWorldInference fetch origin refs/pull/2/head
-git -C /opt/astribot/src/RealWorldInference checkout 81d12f9635bbe5183be9567e3d432f5e9d925eaf
+git clone --branch main git@github.com:shengshu-ai/RealWorldInference.git /opt/astribot/src/RealWorldInference
 source /opt/ros/humble/setup.bash
 source /opt/astribot/sdk/env.sh
 python3 -m venv --system-site-packages /opt/astribot/venvs/rwi-s1
@@ -171,13 +167,13 @@ python3 -m pip install -r /opt/astribot/src/RealWorldInference/slave-requirement
 export RWI_POLICY_URL=ws://127.0.0.1:8765
 ```
 
-On first setup, copy the shipped S1 configuration into the root of the robot's checkout. Set `ASYNC_MODE = "sync"` and both `gripper_left_full_close_threshold=20.0` and `gripper_right_full_close_threshold=20.0` in the copy. Preserve the three cameras, Cartesian EEF layout and frame remap. Sync mode disables RTC requests. [S1 configuration](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/configs/robots/astribot_s1/eef_rtc.py)
+On first setup, copy the shipped S1 configuration into the root of the robot's checkout. Set `ASYNC_MODE = "sync"` and both `gripper_left_full_close_threshold=20.0` and `gripper_right_full_close_threshold=20.0` in the copy. Preserve the three cameras, Cartesian EEF layout and frame remap. Sync mode disables RTC requests. [S1 configuration](https://github.com/shengshu-ai/RealWorldInference/blob/main/configs/robots/astribot_s1/eef_rtc.py)
 
 ```bash
 cp -n /opt/astribot/src/RealWorldInference/configs/robots/astribot_s1/eef_rtc.py /opt/astribot/src/RealWorldInference/eef_sync.py
 ```
 
-At the pinned RWI revision, a below-threshold value passes through to the gripper. For binary control, edit `/opt/astribot/src/RealWorldInference/controllers/hardware/astribot_s1/controller.py` on the S1. In `_apply_eef_gripper_full_close`, replace the third argument of `np.where(value >= threshold, 100.0, value)` with `0.0`. This applies the threshold after conversion to SDK closure units. Both hands must command 0 below 20 and 100 at or above 20. [Outgoing gripper command](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/hardware/astribot_s1/controller.py#L886-L905)
+The RWI controller passes below-threshold values through to the gripper. For binary control, edit `/opt/astribot/src/RealWorldInference/controllers/hardware/astribot_s1/controller.py` on the S1. In `_apply_eef_gripper_full_close`, replace the third argument of `np.where(value >= threshold, 100.0, value)` with `0.0`. This applies the threshold after conversion to SDK closure units. Both hands must command 0 below 20 and 100 at or above 20. [Outgoing gripper command](https://github.com/shengshu-ai/RealWorldInference/blob/main/controllers/hardware/astribot_s1/controller.py#L886-L905)
 
 Save this check as **`/opt/astribot/src/RealWorldInference/check_eef_sync.py`**. It tests the installed controller method without opening the SDK.
 
@@ -225,7 +221,7 @@ ssh -fNT -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
 ## Check the S1 before motion
 
 1. In the S1 client environment run `RWI_INSTRUCTION=preflight python3 /opt/astribot/src/RealWorldInference/check_eef_sync.py`. Confirm the sync, threshold and binary checks pass.
-2. Start the installed camera and state publishers if needed. Use the installation's receive-only ROS or SDK monitor to collect a **fresh** decoded uint8 RGB frame from each of `head_camera`, `left_camera` and `right_camera`, and a fresh finite 25D EEF state in **one shared 10-second window**. Check image timestamps and live joint feedback (20 or 22 finite values) if the GPU derives camera pose from joints. On first setup, configure the monitor against the same SDK sources as the controller. The default camera names are `head_rgbd`, `left_wrist_rgbd` and `right_wrist_rgbd`. On installations exposing the camera-only ROS service, `timeout 5s ros2 service call /astribot_camera_control std_srvs/srv/SetBool '{data: true}'` can start stopped cameras. [S1 feedback sources](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/hardware/astribot_s1/controller.py#L957-L980)
+2. Start the installed camera and state publishers if needed. Use the installation's receive-only ROS or SDK monitor to collect a **fresh** decoded uint8 RGB frame from each of `head_camera`, `left_camera` and `right_camera`, and a fresh finite 25D EEF state in **one shared 10-second window**. Check image timestamps and live joint feedback (20 or 22 finite values) if the GPU derives camera pose from joints. On first setup, configure the monitor against the same SDK sources as the controller. The default camera names are `head_rgbd`, `left_wrist_rgbd` and `right_wrist_rgbd`. On installations exposing the camera-only ROS service, `timeout 5s ros2 service call /astribot_camera_control std_srvs/srv/SetBool '{data: true}'` can start stopped cameras. [S1 feedback sources](https://github.com/shengshu-ai/RealWorldInference/blob/main/controllers/hardware/astribot_s1/controller.py#L957-L980)
 3. From the S1, send a real RWI hello. A matching ready reply checks the endpoint and profile. The probe closes the session so the live client starts a fresh episode.
 
 ```bash
@@ -284,7 +280,7 @@ Confirm `AsyncExecutor init: mode=sync` in the startup log. Follow the requested
 
 **Stop, pause or fault.** On “pause”, “stop” or “暂停”, stop the active client immediately with Ctrl+C (SIGINT), wait for `Shutdown done` and hold the current pose. On a fault or lost feedback, stop in place and report the last verified state. For an unclear placement, hold and check the camera view. The on-site operator can use the emergency stop whenever needed.
 
-**Confirmed success.** Stop issuing policy actions at task completion or the final release. With the stock client, send Ctrl+C to this task's client, wait for `Shutdown done` and process exit, then run the following **once** on the S1. If an installed task supervisor has a verified SIGUSR1 handler that stops the client and returns to ready, use that handler as the single return. [S1 return implementation](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/hardware/astribot_s1/reset.py)
+**Confirmed success.** Stop issuing policy actions at task completion or the final release. With the stock client, send Ctrl+C to this task's client, wait for `Shutdown done` and process exit, then run the following **once** on the S1. If an installed task supervisor has a verified SIGUSR1 handler that stops the client and returns to ready, use that handler as the single return. [S1 return implementation](https://github.com/shengshu-ai/RealWorldInference/blob/main/controllers/hardware/astribot_s1/reset.py)
 
 ```bash
 python3 /opt/astribot/src/RealWorldInference/controllers/hardware/astribot_s1/reset.py --duration 5

@@ -14,9 +14,7 @@ git clone https://github.com/sgl-project/sglang.git /opt/motubrain-s1/src/SGLang
 git -C /opt/motubrain-s1/src/SGLang checkout --detach c006cc6a87aabf70d5bde4b48a6aa531e624ec08
 git clone git@github.com:shengshu-ai/Motubrain-2.0.git /opt/motubrain-s1/src/Motubrain
 git -C /opt/motubrain-s1/src/Motubrain checkout --detach refs/tags/snapshot-2026-12-01
-git clone git@github.com:shengshu-ai/RealWorldInference.git /opt/motubrain-s1/src/RWI
-git -C /opt/motubrain-s1/src/RWI fetch origin refs/pull/2/head
-git -C /opt/motubrain-s1/src/RWI checkout --detach 81d12f9635bbe5183be9567e3d432f5e9d925eaf
+git clone --branch main git@github.com:shengshu-ai/RealWorldInference.git /opt/motubrain-s1/src/RWI
 ```
 
 Use a Python 3.12 SGLang Diffusion environment for the pinned official source above. On a provisioned GPU image, activate its environment, install the native policy with DA3, and select the pinned SGLang source for both GPU terminals. Preserve the image's matched PyTorch and CUDA dependencies. On a new environment, install SGLang's diffusion extra with `python -m pip install --pre -e '/opt/motubrain-s1/src/SGLang/python[diffusion]'` using the wheel index for that platform. [SGLang package and CUDA dependencies](https://github.com/sgl-project/sglang/blob/c006cc6a87aabf70d5bde4b48a6aa531e624ec08/python/pyproject.toml)
@@ -77,7 +75,7 @@ HF_HUB_OFFLINE=1 sglang serve --model-path /opt/motubrain-s1/models/Distill \
 
 ## 2. Connect RWI to the SGLang action endpoint
 
-SGLang serves `GET /v1/actions/metadata` and `POST /v1/actions/generations`. The S1 client speaks RWI protocol v1. The following GPU-side adapter uses the released RWI policy class to apply the S1 instruction template once, order the cameras, and obtain the camera-to-base transform from the observation or calibrated live joint state. RWI also returns the original observation timestamp with the action. [SGLang action interface](https://github.com/sgl-project/sglang/blob/c006cc6a87aabf70d5bde4b48a6aa531e624ec08/python/sglang/multimodal_gen/configs/pipeline_configs/motubrain2.py) · [RWI S1 policy](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/policy/policies/motubrain2/policy.py)
+SGLang serves `GET /v1/actions/metadata` and `POST /v1/actions/generations`. The S1 client speaks RWI protocol v1. The following GPU-side adapter uses the released RWI policy class to apply the S1 instruction template once, order the cameras, and obtain the camera-to-base transform from the observation or calibrated live joint state. RWI also returns the original observation timestamp with the action. [SGLang action interface](https://github.com/sgl-project/sglang/blob/c006cc6a87aabf70d5bde4b48a6aa531e624ec08/python/sglang/multimodal_gen/configs/pipeline_configs/motubrain2.py) · [RWI S1 policy](https://github.com/shengshu-ai/RealWorldInference/blob/main/policy/policies/motubrain2/policy.py)
 
 Save the module as `/opt/motubrain-s1/bridge/s1_sglang.py`. This adapter requires synchronous observations and requests the four native tensors from the same forward pass. The action exposed to the robot is the finite float32 `decoded_action` with an all-true boolean `decoded_valid` mask. The other two tensors are packed video latents (`video`) and model-space actions (`action`). Ordinary SGLang clients can read the controller chunk at `data[0].action.values`. This adapter reads `extras.native_outputs` to validate the original boolean mask.
 
@@ -210,9 +208,7 @@ Use the robot's ROS 2 Humble and installed Astribot SDK. The absolute SDK setup 
 
 ```bash
 mkdir -p /opt/motubrain-s1/src
-git clone git@github.com:shengshu-ai/RealWorldInference.git /opt/motubrain-s1/src/RWI
-git -C /opt/motubrain-s1/src/RWI fetch origin refs/pull/2/head
-git -C /opt/motubrain-s1/src/RWI checkout --detach 81d12f9635bbe5183be9567e3d432f5e9d925eaf
+git clone --branch main git@github.com:shengshu-ai/RealWorldInference.git /opt/motubrain-s1/src/RWI
 source /opt/ros/humble/setup.bash
 source /opt/astribot-sdk/env.sh
 python3 -m pip install -r /opt/motubrain-s1/src/RWI/slave-requirements.txt
@@ -245,7 +241,7 @@ out = AstribotS1Robot._apply_eef_gripper_full_close(
 np.testing.assert_array_equal(out[:, [16, 24]], [[0, 100], [100, 100], [100, 0]])
 ```
 
-The pinned RWI controller leaves SDK values below threshold partially closed. In the robot's local `/opt/motubrain-s1/src/RWI/controllers/hardware/astribot_s1/controller.py`, change the assignment inside `_apply_eef_gripper_full_close` from `np.where(value >= threshold, 100.0, value)` to `np.where(value >= threshold, 100.0, 0.0)` for enabled thresholds. This applies after conversion to SDK units. A closure below 20 commands **0 (open)** and a closure of 20 or above commands **100 (closed)**. Run the config test and preview the site's approved ready pose. The dry run reads the target without connecting. [RWI gripper conversion](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/hardware/astribot_s1/controller.py#L886-L905)
+The RWI controller leaves SDK values below threshold partially closed. In the robot's local `/opt/motubrain-s1/src/RWI/controllers/hardware/astribot_s1/controller.py`, change the assignment inside `_apply_eef_gripper_full_close` from `np.where(value >= threshold, 100.0, value)` to `np.where(value >= threshold, 100.0, 0.0)` for enabled thresholds. This applies after conversion to SDK units. A closure below 20 commands **0 (open)** and a closure of 20 or above commands **100 (closed)**. Run the config test and preview the site's approved ready pose. The dry run reads the target without connecting. [RWI gripper conversion](https://github.com/shengshu-ai/RealWorldInference/blob/main/controllers/hardware/astribot_s1/controller.py#L886-L905)
 
 ```bash
 RWI_INSTRUCTION=preflight python3 /opt/motubrain-s1/src/RWI/eef_sync.py
@@ -285,7 +281,7 @@ asyncio.run(check())
 PY
 ```
 
-Use a read-only ROS/SDK monitor with the robot's publishers running. In **one ten-second window**, receive a fresh, decoded RGB frame from each of `head_rgbd` → `head_camera`, `left_wrist_rgbd` → `left_camera` and `right_wrist_rgbd` → `right_camera`, plus fresh finite 25D EEF state and live joints for the camera transform. Check acquisition timestamps and inspect all three images. An already cached frame or an advertised topic alone cannot establish freshness. Use the SDK's decoded color subscriptions (`register_image_callback(..., "color", ..., need_decode=True)`), pose getter (`get_current_cartesian_pose`) and joint getter (`get_current_joints_position`). Leave the stock motion client stopped during these checks. Report any missing feed, failed handshake or bad setting. Correct that component and retry its check once. If it still fails, leave the S1 idle and report the blocker. [Camera and state acquisition](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/hardware/astribot_s1/controller.py)
+Use a read-only ROS/SDK monitor with the robot's publishers running. In **one ten-second window**, receive a fresh, decoded RGB frame from each of `head_rgbd` → `head_camera`, `left_wrist_rgbd` → `left_camera` and `right_wrist_rgbd` → `right_camera`, plus fresh finite 25D EEF state and live joints for the camera transform. Check acquisition timestamps and inspect all three images. An already cached frame or an advertised topic alone cannot establish freshness. Use the SDK's decoded color subscriptions (`register_image_callback(..., "color", ..., need_decode=True)`), pose getter (`get_current_cartesian_pose`) and joint getter (`get_current_joints_position`). Leave the stock motion client stopped during these checks. Report any missing feed, failed handshake or bad setting. Correct that component and retry its check once. If it still fails, leave the S1 idle and report the blocker. [Camera and state acquisition](https://github.com/shengshu-ai/RealWorldInference/blob/main/controllers/hardware/astribot_s1/controller.py)
 
 For a first installation, this S1 probe uses the controller's decoded camera channels and SDK state getters. It assumes hardware ROS timestamps use the S1's wall clock. Keep the camera viewer open for visual inspection. An outer timeout also bounds unresponsive SDK calls.
 
@@ -359,4 +355,4 @@ python3 /opt/motubrain-s1/src/RWI/eef_sync.py && \
 python3 /opt/motubrain-s1/src/RWI/controllers/hardware/astribot_s1/reset.py --duration 5
 ```
 
-Use fresh SDK-native feedback to compare against `reset.eef_pose` in `/opt/motubrain-s1/src/RWI/controllers/hardware/astribot_s1/config.yaml`. Require the torso and each wrist within 15 mm and 3° of target and each gripper within 3 SDK closure units. The head follows the effectors during return. Report task outcome, return measurements and any out-of-tolerance component in English. Leave the robot idle. The backend, bridge, sensor services and tunnel can stay running for the next task. [S1 reset implementation](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/hardware/astribot_s1/reset.py)
+Use fresh SDK-native feedback to compare against `reset.eef_pose` in `/opt/motubrain-s1/src/RWI/controllers/hardware/astribot_s1/config.yaml`. Require the torso and each wrist within 15 mm and 3° of target and each gripper within 3 SDK closure units. The head follows the effectors during return. Report task outcome, return measurements and any out-of-tolerance component in English. Leave the robot idle. The backend, bridge, sensor services and tunnel can stay running for the next task. [S1 reset implementation](https://github.com/shengshu-ai/RealWorldInference/blob/main/controllers/hardware/astribot_s1/reset.py)

@@ -2,7 +2,7 @@
 
 The Base-AgileX-Piper checkpoint controls two six-joint arms and their grippers. From three RGB views, the current joint state and a task instruction, it predicts a chunk of 24 waypoints. Each waypoint contains **14 controller values**. [Released weights](https://huggingface.co/GensPI/Motubrain2.0-Base-AgileX-Piper) · [Sampling settings](https://huggingface.co/GensPI/Motubrain2.0-Base-AgileX-Piper/blob/main/sampling.json)
 
-Use RealWorldInference at [`81d12f9`](https://github.com/shengshu-ai/RealWorldInference/tree/81d12f9635bbe5183be9567e3d432f5e9d925eaf) for checkpoint contract support. Use the profile and statistics from the same pinned PiPER snapshot as the weights.
+Use the [RealWorldInference `main` branch](https://github.com/shengshu-ai/RealWorldInference/tree/main) for checkpoint contract support. Use the profile and statistics from the same pinned PiPER snapshot as the weights.
 
 ## 1. Replay a recorded observation
 
@@ -35,7 +35,7 @@ The three camera views condition the policy. Joint decoding uses the measured jo
 
 For live control, set `binary_gripper=True` in the `qpos_sync_pt3` preset used by the launcher on this robot. The controller binarizes both gripper widths after interpolation. Keep the decoded widths in metres when comparing policy outputs.
 
-The GPU runs the native policy through RealWorldInference. On the robot, the supplied synchronous PiPER QPOS client reads the cameras and joint feedback and executes the returned targets. [Policy server](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/policy/policy_server.py) · [PiPER client configuration](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/configs/robots/piper/qpos_sync_pt3.py)
+The GPU runs the native policy through RealWorldInference. On the robot, the supplied synchronous PiPER QPOS client reads the cameras and joint feedback and executes the returned targets. [Policy server](https://github.com/shengshu-ai/RealWorldInference/blob/main/policy/policy_server.py) · [PiPER client configuration](https://github.com/shengshu-ai/RealWorldInference/blob/main/configs/robots/piper/qpos_sync_pt3.py)
 
 ```text
 On the GPU host, run python -m policy.policy_server from RealWorldInference.

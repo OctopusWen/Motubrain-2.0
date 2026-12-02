@@ -18,9 +18,7 @@ git clone https://github.com/vllm-project/vllm-omni.git /opt/s1/vllm-omni
 git -C /opt/s1/vllm-omni checkout --detach dcfaf263cee69632a96ece5522e5142899d7c025
 git clone git@github.com:shengshu-ai/Motubrain-2.0.git /opt/s1/Motubrain-2.0
 git -C /opt/s1/Motubrain-2.0 checkout --detach refs/tags/snapshot-2026-12-01
-git clone git@github.com:shengshu-ai/RealWorldInference.git /opt/s1/RealWorldInference
-git -C /opt/s1/RealWorldInference fetch origin refs/pull/2/head
-git -C /opt/s1/RealWorldInference checkout --detach 81d12f9635bbe5183be9567e3d432f5e9d925eaf
+git clone --branch main git@github.com:shengshu-ai/RealWorldInference.git /opt/s1/RealWorldInference
 git clone https://github.com/ByteDance-Seed/Depth-Anything-3.git /opt/s1/Depth-Anything-3
 git -C /opt/s1/Depth-Anything-3 checkout --detach 3d835ec1a5802d64a8b8b15f817a1ab54809bfe4
 
@@ -86,7 +84,7 @@ export MOTUBRAIN_VLLM_OMNI_DISABLE=1 VLLM_PLUGINS=vllm_omni_register_models
 
 ## Bridge RealWorldInference to Motubrain WebSocket on the GPU
 
-RealWorldInference sends a JSON inference header followed by a binary observation. Its server owns the handshake, single-session lock and response framing. It calls a user-supplied policy for the action. Save the following deployment adapter as `/opt/s1/s1_vllm.py`. It uses the official Motubrain MessagePack codec and the RWI profile's exact instruction template, camera names and wire settings. At each new episode it verifies the Motubrain WebSocket metadata and resets the backend. The physical S1 policy seeds each request with 42 plus the number of successfully completed predictions in the episode. [RWI server interface](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/policy/serve_policy.py) · [S1 policy defaults](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/policy/policy_server.py#L53-L64)
+RealWorldInference sends a JSON inference header followed by a binary observation. Its server owns the handshake, single-session lock and response framing. It calls a user-supplied policy for the action. Save the following deployment adapter as `/opt/s1/s1_vllm.py`. It uses the official Motubrain MessagePack codec and the RWI profile's exact instruction template, camera names and wire settings. At each new episode it verifies the Motubrain WebSocket metadata and resets the backend. The physical S1 policy seeds each request with 42 plus the number of successfully completed predictions in the episode. [RWI server interface](https://github.com/shengshu-ai/RealWorldInference/blob/main/policy/serve_policy.py) · [S1 policy defaults](https://github.com/shengshu-ai/RealWorldInference/blob/main/policy/policy_server.py#L53-L64)
 
 ```python
 import numpy as np
@@ -169,7 +167,7 @@ class S1MotubrainWS(BasePolicy):
             self.ws = None
 ```
 
-Start the adapter with the same RWI revision used on the S1. The RWI server also carries the observation timing metadata into the response. [RWI direct protocol](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/policy/direct_server.py)
+Start the adapter with the same RWI revision used on the S1. The RWI server also carries the observation timing metadata into the response. [RWI direct protocol](https://github.com/shengshu-ai/RealWorldInference/blob/main/policy/direct_server.py)
 
 ```bash
 export PYTHONPATH=/opt/s1/Depth-Anything-3/src:/opt/s1/RealWorldInference
@@ -225,7 +223,7 @@ export RWI_POLICY_URL=ws://127.0.0.1:8765
 timeout 5s ros2 service call /astribot_camera_control std_srvs/srv/SetBool '{data: true}'
 ```
 
-Copy `/opt/s1/RealWorldInference/configs/robots/astribot_s1/eef_rtc.py` to `/opt/s1/RealWorldInference/eef_sync.py` once. Set `ASYNC_MODE = "sync"` and both `gripper_left_full_close_threshold` and `gripper_right_full_close_threshold` to `20.0`. Retain the EEF frame remap, gripper conversion, interpolation and limits for this S1. The pinned controller preserves the incoming value below threshold. In `/opt/s1/RealWorldInference/controllers/hardware/astribot_s1/controller.py`, set the final assignment in `_apply_eef_gripper_full_close` to `out[..., index] = np.where(value >= threshold, 100.0, 0.0)`. This applies after conversion to SDK closure units at controller indices 16 and 24. [S1 controller](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/hardware/astribot_s1/controller.py)
+Copy `/opt/s1/RealWorldInference/configs/robots/astribot_s1/eef_rtc.py` to `/opt/s1/RealWorldInference/eef_sync.py` once. Set `ASYNC_MODE = "sync"` and both `gripper_left_full_close_threshold` and `gripper_right_full_close_threshold` to `20.0`. Retain the EEF frame remap, gripper conversion, interpolation and limits for this S1. The RWI controller preserves the incoming value below threshold. In `/opt/s1/RealWorldInference/controllers/hardware/astribot_s1/controller.py`, set the final assignment in `_apply_eef_gripper_full_close` to `out[..., index] = np.where(value >= threshold, 100.0, 0.0)`. This applies after conversion to SDK closure units at controller indices 16 and 24. [S1 controller](https://github.com/shengshu-ai/RealWorldInference/blob/main/controllers/hardware/astribot_s1/controller.py)
 
 Save this read-only check as `/opt/s1/RealWorldInference/check_eef_sync.py` on the robot. Run it during preflight and immediately before each launch.
 
@@ -320,4 +318,4 @@ After confirmed success, end policy actions at the final release and perform **o
 python3 /opt/s1/RealWorldInference/controllers/hardware/astribot_s1/reset.py --duration 5
 ```
 
-Compare fresh feedback with `reset.eef_pose` in `/opt/s1/RealWorldInference/controllers/hardware/astribot_s1/config.yaml`. Require the torso and each wrist to be within **15 mm and 3 degrees** of their targets and each gripper within **3 SDK closure units**. The head follows the effectors during the return. Report the task outcome and return measurements in English, including any value outside tolerance. Leave the S1 idle and keep the GPU services, sensor publishers and tunnel available for the next instruction. [Ready-pose routine](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/hardware/astribot_s1/reset.py)
+Compare fresh feedback with `reset.eef_pose` in `/opt/s1/RealWorldInference/controllers/hardware/astribot_s1/config.yaml`. Require the torso and each wrist to be within **15 mm and 3 degrees** of their targets and each gripper within **3 SDK closure units**. The head follows the effectors during the return. Report the task outcome and return measurements in English, including any value outside tolerance. Leave the S1 idle and keep the GPU services, sensor publishers and tunnel available for the next instruction. [Ready-pose routine](https://github.com/shengshu-ai/RealWorldInference/blob/main/controllers/hardware/astribot_s1/reset.py)

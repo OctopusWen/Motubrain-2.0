@@ -6,7 +6,7 @@ The RoboDojo Isaac Sim client sends camera frames, joint state and the task inst
 
 ## Preparation
 
-Use RealWorldInference at [`81d12f9`](https://github.com/shengshu-ai/RealWorldInference/tree/81d12f9635bbe5183be9567e3d432f5e9d925eaf). Download a complete model snapshot at a single Hub revision. RWI reads `io_contract` from the snapshot’s `sampling.json` and verifies the selected profile before serving.
+Use the [RealWorldInference `main` branch](https://github.com/shengshu-ai/RealWorldInference/tree/main). Download a complete model snapshot at a single Hub revision. RWI reads `io_contract` from the snapshot’s `sampling.json` and verifies the selected profile before serving.
 
 - Linux host with an NVIDIA GPU. Isaac Sim 5.1 renders through Vulkan.
 - Simulator — a RoboDojo checkout with its Isaac Sim 5.1 environment and assets, installed with RoboDojo's own install guide
@@ -40,7 +40,7 @@ The BF16 policy weights alone take about 39 GB, so 24 GB and 32 GB GPUs cannot h
 
 ## 1. Create the environments
 
-**Simulator environment.** Isaac Sim 5.1 needs its own Python 3.11 environment. Install RoboDojo, its assets and that environment with RoboDojo's install guide, then check the install with `bash $ROBODOJO_ROOT/scripts/robodojo.sh tasks --only-runnable`. The [RoboDojo adapter guide](https://github.com/shengshu-ai/RealWorldInference/tree/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/simulation/robodojo) in RealWorldInference lists the Vulkan and container requirements and the environment variables of its optional Isaac Sim runtime script. The simulator environment needs nothing from RealWorldInference or this repository.
+**Simulator environment.** Isaac Sim 5.1 needs its own Python 3.11 environment. Install RoboDojo, its assets and that environment with RoboDojo's install guide, then check the install with `bash $ROBODOJO_ROOT/scripts/robodojo.sh tasks --only-runnable`. The [RoboDojo adapter guide](https://github.com/shengshu-ai/RealWorldInference/tree/main/controllers/simulation/robodojo) in RealWorldInference lists the Vulkan and container requirements and the environment variables of its optional Isaac Sim runtime script. The simulator environment needs nothing from RealWorldInference or this repository.
 
 **Policy environment.** Use Python 3.10 or later and CUDA-enabled PyTorch 2.9 or later, as in the [inference guide](../usage.md#installation). Install this repository with the geometry extra and the server dependencies:
 
@@ -123,4 +123,4 @@ A run is finished when `run_eval.sh` exits with status 0 and `num_failed_items` 
 | `policy already has an active slave` in the bridge log | Two environments share one policy server; keep `--num-envs 1` or give each environment its own URL |
 | Non-zero exit or `num_failed_items` above 0 | In `failures` in `results_merged.json`, read the entries whose `status` is `failed` and their `reason`, then the client log each one names. `failures` also lists completed tasks with unsuccessful episodes. |
 
-For Isaac Sim rendering, cache and XPolicyLab import errors, see the troubleshooting section of the [RoboDojo adapter guide](https://github.com/shengshu-ai/RealWorldInference/tree/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/simulation/robodojo).
+For Isaac Sim rendering, cache and XPolicyLab import errors, see the troubleshooting section of the [RoboDojo adapter guide](https://github.com/shengshu-ai/RealWorldInference/tree/main/controllers/simulation/robodojo).

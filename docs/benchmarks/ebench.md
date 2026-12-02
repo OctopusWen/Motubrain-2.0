@@ -4,7 +4,7 @@ EBench evaluates one policy on **19 mobile manipulation tasks and 7 dexterous ta
 
 ## Preparation
 
-- **Evaluation service.** For the official held-out evaluation, register on the EBench platform and use its online submission workflow to obtain an evaluation endpoint and task ID. Install the matching GenManip client in the environment that will connect to the service. [EBench setup](https://internrobotics.github.io/EBench-doc/) · [Client and online evaluation workflow](https://github.com/InternRobotics/genmanip-client#online-evaluation-workflow)
+- **Evaluation service.** For the official held-out evaluation, register on the EBench platform and use its online submission workflow to obtain an evaluation endpoint and task ID. Install the matching GenManip client in the environment that will connect to the service. [EBench setup](https://sage-physicalai.github.io/EBench-doc/) · [Client and online evaluation workflow](https://github.com/InternRobotics/genmanip-client#online-evaluation-workflow)
 - **Policy.** Obtain the four-view EBench EMA checkpoint, its architecture configuration, the matching EBench robot profile and action normalization. Install Motubrain with the geometry extra on a CUDA host and provide the Wan VAE, T5Gemma and DA3 encoders. [Policy installation](../usage.md#installation) · [Profile and observation format](../usage.md#bring-your-own-data)
 - **Rollout adapter.** Supply a Motubrain adapter for the GenManip client. It must map the four views and robot state into policy observations and translate decoded commands into the benchmark action format. This repository does not ship that adapter or the benchmark weights.
 

@@ -1,15 +1,15 @@
 # Run Motubrain2.0-Base-AgileX-Piper with vLLM-Omni
 
-The GPU host serves the PiPER policy over vLLM-Omni’s Motubrain WebSocket. For each observation it predicts 24 waypoints for a dual-arm PiPER. Each waypoint contains six left joint angles, the left gripper opening, six right joint angles and the right gripper opening. RealWorldInference (RWI) provides the synchronous joint-position client. An adapter on the GPU host translates RWI requests into Motubrain WebSocket messages. [vLLM-Omni serving guide](https://github.com/vllm-project/vllm-omni/blob/dcfaf263cee69632a96ece5522e5142899d7c025/docs/models/motubrain2/deployment.md) · [PiPER client](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/configs/robots/piper/qpos_sync_pt3.py)
+The GPU host serves the PiPER policy over vLLM-Omni’s Motubrain WebSocket. For each observation it predicts 24 waypoints for a dual-arm PiPER. Each waypoint contains six left joint angles, the left gripper opening, six right joint angles and the right gripper opening. RealWorldInference (RWI) provides the synchronous joint-position client. An adapter on the GPU host translates RWI requests into Motubrain WebSocket messages. [vLLM-Omni serving guide](https://github.com/vllm-project/vllm-omni/blob/dcfaf263cee69632a96ece5522e5142899d7c025/docs/models/motubrain2/deployment.md) · [PiPER client](https://github.com/shengshu-ai/RealWorldInference/blob/main/configs/robots/piper/qpos_sync_pt3.py)
 
 The upstream recipe covers Astribot S1 and RoboTwin. This guide configures the Motubrain worker for PiPER and checks its joint-space output against a recorded observation before deployment.
 
-Use RealWorldInference at [`81d12f9`](https://github.com/shengshu-ai/RealWorldInference/tree/81d12f9635bbe5183be9567e3d432f5e9d925eaf) for checkpoint contract support. Use the profile and statistics from the same pinned PiPER snapshot as the weights.
+Use the [RealWorldInference `main` branch](https://github.com/shengshu-ai/RealWorldInference/tree/main) for checkpoint contract support. Use the profile and statistics from the same pinned PiPER snapshot as the weights.
 
 ## Preparation
 
 - **GPU host.** Stage the [PiPER checkpoint](https://huggingface.co/GensPI/Motubrain2.0-Base-AgileX-Piper), the matching Wan2.2 VAE, T5Gemma text encoder and DA3 geometry encoder. The repository provides the checkpoint’s [PiPER joint-position profile](https://huggingface.co/GensPI/Motubrain2.0-Base-AgileX-Piper/blob/main/agilex-piper-qpos.json) and [action normalization statistics](https://huggingface.co/GensPI/Motubrain2.0-Base-AgileX-Piper/blob/main/agilex-piper-action-stats.json).
-- **Robot host.** Use the PiPER ROS 2 workspace with both arms’ drivers, both grippers and all three RGB cameras. The controller uses radians for joints and metres for gripper openings. [PiPER data wrapper](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/hardware/piper/data_wrapper.py)
+- **Robot host.** Use the PiPER ROS 2 workspace with both arms’ drivers, both grippers and all three RGB cameras. The controller uses radians for joints and metres for gripper openings. [PiPER data wrapper](https://github.com/shengshu-ai/RealWorldInference/blob/main/controllers/hardware/piper/data_wrapper.py)
 
 ## 1. Start the GPU policy
 
@@ -29,7 +29,7 @@ connect to ws://127.0.0.1:8000/v1/realtime/robot/motubrain2. Confirm the initial
 MessagePack metadata, model revision and sampling settings.
 ```
 
-Before replay, run `python -m policy.check_backend_contract vllm` in the backend environment with `--model` pointing to the Omni serving directory and `--contract` pointing to the snapshot’s `sampling.json`. Pass the serving deploy YAML with `--config`. [RealWorldInference backend checks](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/docs/motubrain2-backends.md)
+Before replay, run `python -m policy.check_backend_contract vllm` in the backend environment with `--model` pointing to the Omni serving directory and `--contract` pointing to the snapshot’s `sampling.json`. Pass the serving deploy YAML with `--config`. [RealWorldInference backend checks](https://github.com/shengshu-ai/RealWorldInference/blob/main/docs/motubrain2-backends.md)
 
 ## 2. Replay a recorded observation
 
@@ -66,4 +66,4 @@ feedback are verified, ask the operator for the task and readiness
 confirmation. Run one supervised rollout and report the observed outcome.
 ```
 
-For the GPU adapter, use the [RWI custom policy interface](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/policy/serve_policy.py). For a direct Motubrain WebSocket client, use the [official request and response examples](https://github.com/vllm-project/vllm-omni/blob/dcfaf263cee69632a96ece5522e5142899d7c025/docs/models/motubrain2/deployment.md).
+For the GPU adapter, use the [RWI custom policy interface](https://github.com/shengshu-ai/RealWorldInference/blob/main/policy/serve_policy.py). For a direct Motubrain WebSocket client, use the [official request and response examples](https://github.com/vllm-project/vllm-omni/blob/dcfaf263cee69632a96ece5522e5142899d7c025/docs/models/motubrain2/deployment.md).

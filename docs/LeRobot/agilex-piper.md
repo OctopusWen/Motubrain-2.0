@@ -2,7 +2,7 @@
 
 The **Base-AgileX-Piper** checkpoint controls two six-joint arms and their grippers. The policy reads three synchronized RGB images, the current joint and gripper state, and the task instruction. It predicts relative joint angles and absolute gripper openings over **24 waypoints** using **30 Euler steps**. The decoder adds the observed joint positions to produce absolute joint targets for the robot. [Model weights](https://huggingface.co/GensPI/Motubrain2.0-Base-AgileX-Piper) · [LeRobot exporter](https://github.com/huggingface/lerobot/blob/3ca8bb1f6c89a3a4dd35a707b86520ef4d6b5691/src/lerobot/policies/motubrain2/export.py)
 
-Use RealWorldInference at [`81d12f9`](https://github.com/shengshu-ai/RealWorldInference/tree/81d12f9635bbe5183be9567e3d432f5e9d925eaf) for checkpoint contract support. Use the profile and statistics from the same pinned PiPER snapshot as the weights.
+Use the [RealWorldInference `main` branch](https://github.com/shengshu-ai/RealWorldInference/tree/main) for checkpoint contract support. Use the profile and statistics from the same pinned PiPER snapshot as the weights.
 
 ## 1. Export the policy on the GPU host
 
@@ -24,7 +24,7 @@ Run lerobot-export-motubrain2 with --checkpoint pointing to the BF16 weights,
 24-waypoint horizon, Euler sampler, 30 steps and video/action shifts of 6/1.
 ```
 
-Before replay, run `python -m policy.check_backend_contract lerobot` in the backend environment with `--model` pointing to the exported LeRobot directory and `--contract` pointing to the snapshot’s `sampling.json`. [RealWorldInference backend checks](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/docs/motubrain2-backends.md)
+Before replay, run `python -m policy.check_backend_contract lerobot` in the backend environment with `--model` pointing to the exported LeRobot directory and `--contract` pointing to the snapshot’s `sampling.json`. [RealWorldInference backend checks](https://github.com/shengshu-ai/RealWorldInference/blob/main/docs/motubrain2-backends.md)
 
 ## 2. Replay one recorded observation
 
@@ -47,7 +47,7 @@ rig's joint limits. Report the model revision and first waypoint. Keep replay of
 
 For live control, set `binary_gripper=True` in the `qpos_sync_pt3` preset used by the launcher on this robot. The controller binarizes both gripper widths after interpolation. Keep the decoded widths in metres when comparing policy outputs.
 
-Use the shipped synchronous PiPER joint client. Its GPU-side WebSocket bridge must wrap the **exported LeRobot policy** and use the same checkpoint-specific profile as the replay. [PiPER client preset](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/configs/robots/piper/qpos_sync_pt3.py) · [RWI policy adapter](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/policy/policies/motubrain2/policy.py)
+Use the shipped synchronous PiPER joint client. Its GPU-side WebSocket bridge must wrap the **exported LeRobot policy** and use the same checkpoint-specific profile as the replay. [PiPER client preset](https://github.com/shengshu-ai/RealWorldInference/blob/main/configs/robots/piper/qpos_sync_pt3.py) · [RWI policy adapter](https://github.com/shengshu-ai/RealWorldInference/blob/main/policy/policies/motubrain2/policy.py)
 
 ```text
 On the GPU host, connect RWI's direct WebSocket server to the loaded LeRobot policy.

@@ -31,7 +31,7 @@ Use the setup below for a new pair or just the component that is missing. With s
 
 ## 1. Start the policy
 
-Use RealWorldInference at [`81d12f9`](https://github.com/shengshu-ai/RealWorldInference/tree/81d12f9635bbe5183be9567e3d432f5e9d925eaf) for checkpoint contract support. Reuse the Motubrain-2.0 checkout and the policy Python environment. On a new GPU, install the policy with DA3 geometry support once in a persistent environment. [GPU installation](https://github.com/shengshu-ai/Motubrain-2.0/blob/main/docs/usage.md#installation)
+Use the [RealWorldInference `main` branch](https://github.com/shengshu-ai/RealWorldInference/tree/main) for checkpoint contract support. Reuse the Motubrain-2.0 checkout and the policy Python environment. On a new GPU, install the policy with DA3 geometry support once in a persistent environment. [GPU installation](https://github.com/shengshu-ai/Motubrain-2.0/blob/main/docs/usage.md#installation)
 
 Stop at the first usable copy of the requested Distill revision. For the released bundle, check that `model.safetensors`, `config.json`, `sampling.json` (with `io_contract`), `astribot_s1_profile.json` and `astribot_s1_action_stats.json` are readable and nonempty. File metadata is sufficient for this lookup. Export the resolved directory as `NEW_CHECKPOINT_PATH` in the saved launcher.
 
@@ -54,7 +54,7 @@ Set `POLICY_PYTHON` to the policy interpreter and `POLICY_GPU` to the selected R
 
 If the saved launcher offloads model blocks to the CPU, it transfers those weights during each prediction. When one GPU has enough free memory for the policy, encoders and inference buffers, benchmark keeping them on that GPU. Compare response times and predicted actions on the same recorded observations before selecting the placement for live tasks.
 
-With the local assets configured, start the policy from the RealWorldInference root in its service or a persistent terminal. [Policy launcher and encoder options](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/run_motubrain2_policy.sh)
+With the local assets configured, start the policy from the RealWorldInference root in its service or a persistent terminal. [Policy launcher and encoder options](https://github.com/shengshu-ai/RealWorldInference/blob/main/run_motubrain2_policy.sh)
 
 ```bash
 HF_HUB_OFFLINE=1 MOTUBRAIN2_POLICY_PORT=8765 ./run_motubrain2_policy.sh
@@ -74,7 +74,7 @@ timeout 5s ros2 service call /astribot_camera_control std_srvs/srv/SetBool '{dat
 
 In the RealWorldInference root, create `eef_sync.py` from `configs/robots/astribot_s1/eef_rtc.py` if needed. Set `ASYNC_MODE = "sync"` and set both `gripper_left_full_close_threshold=20.0` and `gripper_right_full_close_threshold=20.0` in `ControllerConfig`. Apply these settings to existing deployments too.
 
-Enable binary control for both hands from the first pickup. In SDK closure units, each gripper commands 0 (open) below 20.0 and 100 (closed) at or above 20.0. Run this once from the S1 client's RealWorldInference checkout to update the outgoing EEF commands after conversion to SDK units. [RealWorldInference S1 controller](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/hardware/astribot_s1/controller.py)
+Enable binary control for both hands from the first pickup. In SDK closure units, each gripper commands 0 (open) below 20.0 and 100 (closed) at or above 20.0. Run this once from the S1 client's RealWorldInference checkout to update the outgoing EEF commands after conversion to SDK units. [RealWorldInference S1 controller](https://github.com/shengshu-ai/RealWorldInference/blob/main/controllers/hardware/astribot_s1/controller.py)
 
 ```bash
 python3 - <<'PY'
@@ -241,4 +241,4 @@ the next operator instruction.
 | Pick up the white charger with your right hand and put it in the pink plate. | 用右手拿起白色充电器，将它放进粉色盘子里。 |
 | Pick up the ring-shaped bread with your left hand and put it on the blue plate. | 左手把圆形带孔的面包放到蓝色盘子里 |
 
-Keep the GPU policy server and SSH tunnel running between tasks. The robot-side return uses the [S1 reset routine](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/hardware/astribot_s1/reset.py) and its [configured ready pose](https://github.com/shengshu-ai/RealWorldInference/blob/81d12f9635bbe5183be9567e3d432f5e9d925eaf/controllers/hardware/astribot_s1/config.yaml#L74-L108).
+Keep the GPU policy server and SSH tunnel running between tasks. The robot-side return uses the [S1 reset routine](https://github.com/shengshu-ai/RealWorldInference/blob/main/controllers/hardware/astribot_s1/reset.py) and its [configured ready pose](https://github.com/shengshu-ai/RealWorldInference/blob/main/controllers/hardware/astribot_s1/config.yaml#L74-L108).
