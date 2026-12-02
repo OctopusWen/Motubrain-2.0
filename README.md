@@ -211,6 +211,7 @@ A **Vidu** video generator supplies the visual and language features. A new acti
 | Backbone | Transformer layers | Action representation |
 | :--- | :--- | :--- |
 | 20B parameters | 24 layers. Actions attend to video and language in layers 7–24. | 55 coordinates shared across embodiments, masked to each robot’s valid controls |
+| Nano-Base (8.33B parameters) | 26 layers. Actions attend to video and language in layers 7–26. | 55 coordinates, 52 active for Astribot S1 |
 
 **Entangle conditions actions on a reference video.** At deployment, this WAM variant takes a human demonstration and the robot’s current observations. It places the reference and robot frames in temporal order, predicts future robot views and an action chunk, then replans after executing a prefix of the chunk.
 
