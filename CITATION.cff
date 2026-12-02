@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use Motubrain 2.0 in your research, please cite the technical report below."
+type: software
+title: "Motubrain 2.0 Inference"
+authors:
+  - name: Motubrain Team
+version: "0.1.0"
+date-released: "2026-12-01"
+license: CC-BY-NC-SA-4.0
+repository-code: "https://github.com/shengshu-ai/Motubrain-2.0"
+preferred-citation:
+  type: report
+  title: "Motubrain 2.0: An Agentic World Action Model with Aligned and Scaled Data"
+  authors:
+    - name: Motubrain Team
+  institution:
+    name: Shengshu Technology
+  year: 2026
+  url: "https://www.motubrain.com/assets/motubrain-2-tech-report.pdf"

@@ -10,7 +10,7 @@
   <a href="https://www.motubrain.com/"><img src="docs/assets/badge-website.svg" alt="Motubrain Homepage"></a>
   <a href="https://www.motubrain.com/motubrain2.0-live/" title="Training Livestream Replay"><img src="docs/assets/badge-live.svg" alt="Training Livestream Replay"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-72a728?style=flat" alt="CC BY-NC-SA 4.0 license"></a>
-  <br><sub><a href="#overview">Overview</a> · <a href="#news">News</a> · <a href="#quickstart">Quickstart</a> · <a href="#model">Model</a> · <a href="#results">Results</a></sub>
+  <br><sub><a href="#overview">Overview</a> · <a href="#news">News</a> · <a href="#quickstart">Quickstart</a> · <a href="#model">Model</a> · <a href="#results">Results</a> · <a href="#citation">Citation</a></sub>
 </p>
 
 <p align="center">
@@ -330,6 +330,20 @@ RoboCasa365 and RoboDojo report means over three evaluation seeds.
 | Mobile successes, 4 tasks | 3/23 | 13/23 |
 | **Overall successes** | **31/71 (44%)** | **45/71 (63%)** |
 | Median episode duration | 144 s | 487 s |
+
+## Citation
+
+If you use Motubrain 2.0 in your research, please cite the [technical report](https://www.motubrain.com/assets/motubrain-2-tech-report.pdf).
+
+```bibtex
+@techreport{motubrain2026wam,
+  title       = {Motubrain 2.0: An Agentic World Action Model with Aligned and Scaled Data},
+  author      = {{Motubrain Team}},
+  institution = {Shengshu Technology},
+  year        = {2026},
+  url         = {https://www.motubrain.com/assets/motubrain-2-tech-report.pdf}
+}
+```
 
 ## License
 
