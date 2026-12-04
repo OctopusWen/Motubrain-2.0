@@ -300,13 +300,13 @@ Overall counts sum trials across all six tasks in the final evaluation. Overall 
   <a href="docs/benchmarks/assets/simulation-benchmarks.png"><img src="docs/benchmarks/assets/simulation-benchmarks.png" width="100%" alt="Task success rates across six simulation benchmarks. Blue bars show Motubrain 2.0-WAM and gray bars show comparison models."></a>
 </p>
 
-The chart reports 87.29% on RoboTwin 2.0 and averages four RoboDojo groups (40.91%). The table below reports 87.33% on RoboTwin 2.0 and includes the Open group in the RoboDojo average (32.27%).
+The chart reports 87.29% on RoboTwin 2.0 and averages four RoboDojo groups (40.91%). The table below reports 87.33% on RoboTwin 2.0 and includes the Open group in the RoboDojo average (33.91%).
 
 | Benchmark | Overall success (%) | Evaluation |
 | :--- | ---: | :--- |
 | [RoboTwin 2.0](docs/benchmarks/evaluation.md#robotwin-20) | [**87.33**](docs/benchmarks/evaluation.md#robotwin-20) | Four-step student, mean of clean (91.50%) and randomized (83.16%) success on 50 tasks |
 | [RoboCasa365](docs/benchmarks/evaluation.md#robocasa365) | [**64.7**](docs/benchmarks/evaluation.md#robocasa365) | Mean across 50 kitchen tasks, each weighted equally |
-| [RoboDojo](docs/benchmarks/evaluation.md#robodojo) | [**32.27**](docs/benchmarks/evaluation.md#robodojo) | Four-step CM inference across 42 bimanual tasks and five equally weighted capability groups |
+| [RoboDojo](docs/benchmarks/evaluation.md#robodojo) | [**33.91**](docs/benchmarks/evaluation.md#robodojo) | Four-step CM inference across 42 bimanual tasks and five equally weighted capability groups |
 | [LIBERO-Plus](docs/benchmarks/evaluation.md#libero-plus) | [**95.1**](docs/benchmarks/evaluation.md#libero-plus) | Four-step student, 9,538 of 10,030 variants solved |
 | [EBench](docs/benchmarks/evaluation.md#ebench) | [**73.5**](docs/benchmarks/evaluation.md#ebench) | 26 tasks, 510 episodes, four camera views |
 | [VLABench](docs/benchmarks/evaluation.md#vlabench) | [**67.08**](docs/benchmarks/evaluation.md#vlabench) | Four-step student, task- and group-averaged success across 10 tasks, five groups and 2,460 fixed scenes |

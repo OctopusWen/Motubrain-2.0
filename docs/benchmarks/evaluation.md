@@ -56,23 +56,20 @@ Success rate (%) on 42 simulated bimanual tasks. Overall weights the five capabi
 
 | Method | Generalization | Memory | Precision | Long-Horizon | Open | Overall |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| GR00T 2 | **41.2** | 36.0 | **40.0** | **54.1** | 6.3 | **35.52** |
-| WALL-OSS-1.0-lite | 37.94 | 56.00 | 29.08 | 32.25 | 19.58 | 34.97 |
-| Era0-Preview | 36.06 | 53.89 | 31.83 | 38.42 | 7.42 | 33.52 |
+| WALL-OSS-1.0-lite | 37.94 | **56.00** | 29.08 | 32.25 | 19.58 | **34.97** |
 | VPP2 | 29.50 | 55.56 | 35.17 | 37.00 | 4.08 | 32.26 |
-| Bagel-Robotics-1 | 28.56 | **56.89** | 35.42 | 35.33 | 3.33 | 31.91 |
 | Awomo-0.5 | 23.84 | 41.22 | 33.50 | 26.75 | **22.92** | 29.64 |
-| Simate-β | 27.95 | 33.00 | 26.92 | 43.42 | 8.50 | 27.96 |
+| Simate-β | 27.95 | 33.00 | 26.92 | **43.42** | 8.50 | 27.96 |
 | Meituan-Robotics-0 | 10.50 | 39.22 | 11.17 | 13.92 | 3.83 | 15.73 |
 | Xiaomi-Robotics-1 | 17.00 | 6.56 | 18.83 | 23.67 | 3.58 | 13.93 |
-| OpenWAM-α | 14.84 | 9.11 | 9.25 | 25.33 | 1.08 | 11.92 |
+| OpenWAM-α | 14.83 | 9.11 | 9.25 | 25.33 | 1.08 | 11.92 |
 | π₀.₅ | 8.17 | 4.67 | 5.50 | 14.67 | 1.67 | 6.93 |
 | Fast-WAM | 1.11 | 3.44 | 0.00 | 5.17 | 0.42 | 2.03 |
 | GPT-6-Astra (agent) | 30.50 | 38.67 | 4.00 | 8.25 | 31.00 | 22.48 |
 | Motubrain 2.0-WAM (without WAM pretraining) | 18.61 | 6.67 | 14.75 | 23.00 | 1.67 | 12.94 |
-| **Motubrain 2.0-WAM** | 40.50 | 40.00 | 36.00 | 38.92 | 5.92 | 32.27 |
+| **Motubrain 2.0-WAM** | **39.17** | 52.89 | **35.83** | 35.75 | 5.92 | 33.91 |
 
-Both Motubrain rows report mean success across three evaluation seeds, with 50 episodes per task per seed. The ablation uses the same architecture and skips WAM pretraining. Baselines come from the official simulation leaderboard, the GR00T 2 three-layout-bank evaluation, and the GPT-6-Astra agent evaluation. Bold values mark the highest reported non-agent success rate in each column. To run this evaluation yourself, follow the [RoboDojo evaluation guide](robodojo.md).
+Both Motubrain rows report mean success across three evaluation seeds, with 50 episodes per task per seed. The comparison follows [Table 16 of the technical report](https://www.motubrain.com/assets/motubrain-2-tech-report.pdf#page=39). The ablation without WAM pretraining comes from [Table 8](https://www.motubrain.com/assets/motubrain-2-tech-report.pdf#page=20). Bold values mark the highest reported non-agent success rate in each column. To run this evaluation yourself, follow the [RoboDojo evaluation guide](robodojo.md).
 
 ## LIBERO-Plus
 
