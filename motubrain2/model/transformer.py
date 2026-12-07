@@ -206,6 +206,7 @@ def _serial_stage(name, fn, jobs):
 class Block(nn.Module):
     def __init__(self, cfg, index):
         super().__init__()
+        self.index = index
         self.last = index == cfg.depth - 1
         self.streams = nn.ModuleList(
             [Stream(cfg), Stream(cfg), Stream(cfg, output=not self.last)]
@@ -217,7 +218,15 @@ class Block(nn.Module):
         self.feature_index = cfg.feature_layers.index(index) if self.features else None
 
     def forward(
-        self, tokens, times, angles, condition, execution=None, *, packed=False
+        self,
+        tokens,
+        times,
+        angles,
+        condition,
+        execution=None,
+        *,
+        packed=False,
+        attention_observer=None,
     ):
         text_valid = condition["text_mask"]
         schedule = _serial_stage if execution is None else execution.stage
@@ -269,6 +278,8 @@ class Block(nn.Module):
                 action_mask = F.pad(feature_mask, (action_keys.size(2), 0), value=True)
             action_keys = torch.cat((action_keys, fk), dim=2)
             action_values = torch.cat((action_values, fv), dim=2)
+        if self.bridge and attention_observer is not None:
+            attention_observer(self.index, aq, action_keys, action_mask)
         action_out = attention(
             aq, action_keys, action_values, action_mask, packed=packed
         )
@@ -393,7 +404,15 @@ class WorldActionModel(nn.Module):
         return _FrameEmbedding(tv, frame_indices), ta, tc
 
     def forward(
-        self, video, action, video_time, action_time, condition, *, execution=None
+        self,
+        video,
+        action,
+        video_time,
+        action_time,
+        condition,
+        *,
+        execution=None,
+        attention_observer=None,
     ):
         """Predict velocity with sample-wise or frame-wise video timesteps."""
         precision = nullcontext()
@@ -402,10 +421,26 @@ class WorldActionModel(nn.Module):
             precision = torch.autocast("cuda", dtype=torch.bfloat16)
         with precision:
             return self._velocity(
-                video, action, video_time, action_time, condition, execution
+                video,
+                action,
+                video_time,
+                action_time,
+                condition,
+                execution,
+                attention_observer=attention_observer,
             )
 
-    def _velocity(self, video, action, video_time, action_time, condition, execution):
+    def _velocity(
+        self,
+        video,
+        action,
+        video_time,
+        action_time,
+        condition,
+        execution,
+        *,
+        attention_observer=None,
+    ):
         if execution is not None and (self.training or torch.is_grad_enabled()):
             raise ValueError(
                 "staged execution requires eval mode and disabled gradients"
@@ -467,8 +502,19 @@ class WorldActionModel(nn.Module):
             condition["video_positions"], cfg.video_rope, cfg.rope_base
         )
         positions = torch.arange(action.shape[1], device=action.device)[None, :, None]
+        action_positions = positions * cfg.action_frequency_scale
+        action_time_offset = condition.get("action_time_offset")
+        if action_time_offset is not None:
+            offset = torch.as_tensor(
+                action_time_offset, device=action.device, dtype=torch.float32
+            )
+            if offset.ndim == 0:
+                offset = offset.expand(action.shape[0])
+            if offset.shape != (action.shape[0],):
+                raise ValueError("action_time_offset must be scalar or [batch]")
+            action_positions = action_positions.float() + offset[:, None, None]
         action_angles = rotary_angles(
-            positions * cfg.action_frequency_scale, [cfg.action_rope], cfg.rope_base
+            action_positions, [cfg.action_rope], cfg.rope_base
         )
         if packed and not torch.is_grad_enabled() and use_triton_rms(visual):
             head_dim = cfg.width // cfg.heads
@@ -484,6 +530,7 @@ class WorldActionModel(nn.Module):
                 condition,
                 execution,
                 packed=packed,
+                attention_observer=attention_observer,
             )
         video = self.video_output(tokens[0], tv, packed=packed)
         action = self.action_output(tokens[1], ta, packed=packed)

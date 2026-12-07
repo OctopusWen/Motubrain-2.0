@@ -27,6 +27,7 @@ Motubrain 2.0 is a **20-billion-parameter world–action model (WAM)** for langu
 
 ## News
 
+- **2026-12-07** · Released **Motubrain2.0-ICL-Distill** (Entangle), our four-step distilled human-video in-context world–action checkpoint and inference pipeline on the shared 20B WAM backbone. [Inference guide](docs/entangle.md) · [Blog](https://www.motubrain.com/en/blog/entangle/) · [arXiv](https://arxiv.org/abs/2611.28732) · [Checkpoint](https://huggingface.co/GensPI/Motubrain2.0-ICL-Distill)
 - **2026-12-01** · Motubrain 2.0 policy serving is now on the main branches of [SGLang Diffusion](https://github.com/sgl-project/sglang/pull/53535) and [vLLM-Omni](https://github.com/vllm-project/vllm-omni/pull/11286). Nano-Base runs on the native Motubrain backend and is not yet supported by either integration.
 - **2026-12-01** · We have released the Motubrain 2.0 inference code and model weights. [Inference guide](docs/usage.md)
 
@@ -38,7 +39,7 @@ Choose your robot and inference backend. The AgileX PiPER guides use the Base-Ag
 
 | Backend | Astribot S1 | AgileX PiPER |
 | --- | --- | --- |
-| Native Motubrain | [Distill](docs/astribot-s1.md) · [Nano-Base](docs/Nano/astribot-s1.md) | [PiPER guide](docs/agilex-piper.md) |
+| Native Motubrain | [Distill](docs/astribot-s1.md) · [Nano-Base](docs/Nano/astribot-s1.md) · [ICL-Distill](docs/entangle.md) | [PiPER guide](docs/agilex-piper.md) |
 | [SGLang](https://github.com/sgl-project/sglang/blob/c006cc6a87aabf70d5bde4b48a6aa531e624ec08/docs/cookbook/vla/GensPI/Motubrain-2.0.mdx) | [S1 guide](docs/SGLang/astribot-s1.md) | [PiPER guide](docs/SGLang/agilex-piper.md) |
 | LeRobot | [S1 guide](docs/LeRobot/astribot-s1.md) | [PiPER guide](docs/LeRobot/agilex-piper.md) |
 | [vLLM-Omni](https://github.com/vllm-project/vllm-omni/blob/dcfaf263cee69632a96ece5522e5142899d7c025/docs/models/motubrain2/deployment.md) | [S1 guide](docs/vLLM/astribot-s1.md) | [PiPER guide](docs/vLLM/agilex-piper.md) |
@@ -153,6 +154,8 @@ Wait for my task before starting the client. Follow the guide and speak to me in
 
 **Nano-Base** is the 8.33B-parameter checkpoint for Astribot S1. It takes RGB images from the head and both wrist cameras, the 25D robot state, head-camera extrinsics, and the same three-line Chinese instruction template as Base. Each observation produces a chunk of 24 waypoints with 25 controller channels per waypoint. [Nano-Base on Hugging Face](https://huggingface.co/GensPI/Motubrain2.0-Nano-Base) · [Astribot S1 setup](docs/Nano/astribot-s1.md)
 
+**ICL-Distill** (Entangle) is the four-step distilled human-video in-context checkpoint on the 20B backbone for Astribot S1. Instead of a text prompt, it takes a sliding human demonstration video window (default 13 frames at 5 Hz), the current head and wrist cameras (composed into a 3-view collage), the 23D robot state, and head-camera extrinsics, outputting 24 waypoints with 23 controller channels and an optional Adaptive Horizon prefix (`6–24` steps). [ICL-Distill on Hugging Face](https://huggingface.co/GensPI/Motubrain2.0-ICL-Distill) · [Entangle guide](docs/entangle.md) · [Blog](https://www.motubrain.com/en/blog/entangle/) · [arXiv](https://arxiv.org/abs/2611.28732)
+
 Action shapes are **steps × channels** per observation. Each checkpoint links to its Hugging Face model card with the exact prompt template and action mask.
 
 | Checkpoint and embodiment | Decoded output |
@@ -161,6 +164,7 @@ Action shapes are **steps × channels** per observation. Each checkpoint links t
 | [Base-AgileX-Piper](https://huggingface.co/GensPI/Motubrain2.0-Base-AgileX-Piper)<br>AgileX PiPER (zero-shot)<br>Overhead camera 50 cm from base | `24 × 14` Joint and gripper targets per arm.<br>Binarize both grippers before execution. |
 | [SFT-Astribot-S1-4tasks](https://huggingface.co/GensPI/Motubrain2.0-SFT-Astribot-S1-4tasks)<br>Astribot S1 | `24 × 25` Torso and hand poses, grippers. Head joints hold position.<br>Real-time chunking (RTC) is required. |
 | [Nano-Base](https://huggingface.co/GensPI/Motubrain2.0-Nano-Base)<br>Astribot S1 · 8.33B parameters<br>Uses the same three-line Chinese prompt template as Base. | `24 × 25` Torso and hand poses, head joints and grippers.<br>Binarize both grippers before execution. |
+| [ICL-Distill](https://huggingface.co/GensPI/Motubrain2.0-ICL-Distill)<br>Astribot S1 (zero-shot) · 20B · 4 consistency steps<br>Conditioned on a single human demonstration video (`t_offset` 3D RoPE). | `24 × 23` Torso and hand poses and grippers at 10 Hz.<br>Supports optional Adaptive Horizon (`6–24` steps). |
 | [RoboCasa365](https://huggingface.co/GensPI/Motubrain2.0-RoboCasa365)<br>PandaOmron (RoboCasa365 simulation) | `72 × 12` Base, torso, control mode, end-effector deltas and gripper. |
 | [RoboDojo](https://huggingface.co/GensPI/Motubrain2.0-RoboDojo)<br>Dual-arm ARX X5 (RoboDojo simulation) | `32 × 14` Absolute joint targets and gripper per arm. |
 | [RoboTwin2.0](https://huggingface.co/GensPI/Motubrain2.0-RoboTwin2.0)<br>Dual-arm ALOHA AgileX<br>RoboTwin 2.0 simulation | `24 × 16` Pose (XYZ, XYZW) and gripper per arm. |
@@ -175,6 +179,7 @@ Action shapes are **steps × channels** per observation. Each checkpoint links t
 | --- | --- | --- | --- |
 | [Base](https://huggingface.co/GensPI/Motubrain2.0-Base) · [Distill](https://huggingface.co/GensPI/Motubrain2.0-Distill) | Head and both wrists.<br>25D robot state and head-camera extrinsics. | 3-line Chinese | `24 × 55` (52/55) |
 | [Nano-Base](https://huggingface.co/GensPI/Motubrain2.0-Nano-Base) | Head and both wrists.<br>25D robot state and head-camera extrinsics. | 3-line Chinese (same as Base) | `24 × 55` (52/55) |
+| [ICL-Distill](https://huggingface.co/GensPI/Motubrain2.0-ICL-Distill) | Human demonstration window (5 Hz) + stitched head and both wrists.<br>23D robot state and head-camera extrinsics. | Bundled pad embedding (`pad_caption.safetensors`, no T5Gemma needed) | `24 × 55` (29/55) |
 | [Base-AgileX-Piper](https://huggingface.co/GensPI/Motubrain2.0-Base-AgileX-Piper) | Overhead and both wrists.<br>14D joint and gripper state. | Plain text | `24 × 55` (14/55) |
 | [SFT-Astribot-S1-4tasks](https://huggingface.co/GensPI/Motubrain2.0-SFT-Astribot-S1-4tasks) | Head and both wrists.<br>25D robot state and head-camera extrinsics. | 3-line Chinese | `24 × 55` (29/55) |
 | [RoboCasa365](https://huggingface.co/GensPI/Motubrain2.0-RoboCasa365) | Left external, eye-in-hand and right external (+5 history).<br>16D gripper, end-effector and base state. | Plain text | `72 × 12` (12/12) |
@@ -213,7 +218,7 @@ A **Vidu** video generator supplies the visual and language features. A new acti
 | 20B parameters | 24 layers. Actions attend to video and language in layers 7–24. | 55 coordinates shared across embodiments, masked to each robot’s valid controls |
 | Nano-Base (8.33B parameters) | 26 layers. Actions attend to video and language in layers 7–26. | 55 coordinates, 52 active for Astribot S1 |
 
-**Entangle conditions actions on a reference video.** At deployment, this WAM variant takes a human demonstration and the robot’s current observations. It places the reference and robot frames in temporal order, predicts future robot views and an action chunk, then replans after executing a prefix of the chunk.
+**Motubrain2.0-ICL-Distill (Entangle)** conditions actions on a reference video. At deployment, this four-step distilled variant places a sliding human demonstration window and the robot’s stitched 3-view observations in temporal order (`+F_c` temporal-offset 3D RoPE with action tokens anchored at `π_A(k) = F_c + k / ρ`), predicts future robot views and a 24-step action chunk in 4 consistency steps, and replans online after executing a prefix (with optional Adaptive Horizon truncation). [Entangle guide](docs/entangle.md) · [Blog](https://www.motubrain.com/en/blog/entangle/) · [arXiv](https://arxiv.org/abs/2611.28732) · [Checkpoint](https://huggingface.co/GensPI/Motubrain2.0-ICL-Distill) · [Project website](https://entangle-robotics.github.io/)
 
 ### Data
 
@@ -343,6 +348,20 @@ If you use Motubrain 2.0 in your research, please cite the [technical report](ht
   institution = {Shengshu Technology},
   year        = {2026},
   url         = {https://www.motubrain.com/assets/motubrain-2-tech-report.pdf}
+}
+```
+
+If you use human-video in-context inference (`Motubrain2.0-ICL-Distill` / Entangle), please also cite:
+
+```bibtex
+@misc{xiang2026entanglescalinghumanvideoincontext,
+  title         = {Entangle: Scaling Human-Video In-Context World-Action Models across Unseen Tasks and Contexts},
+  author        = {Chendong Xiang and Chengwen Zhang and Ruowen Zhao and Zeyuan Wang and Shuhe Huang and Rongxu Cui and Min Zhao and Fan Bao and Hengkai Tan and Jun Zhu},
+  year          = {2026},
+  eprint        = {2611.28732},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2611.28732}
 }
 ```
 

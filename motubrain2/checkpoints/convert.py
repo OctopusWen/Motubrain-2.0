@@ -76,8 +76,8 @@ def _snapshot_config(path):
 
     if model.get("history_rope_positions") is not None:
         raise ValueError("custom sparse history rotary positions are unsupported")
-    if model.get("multiview_rope_mode") != "per_view":
-        raise ValueError("expected independently positioned camera views")
+    if model.get("multiview_rope_mode") not in ("per_view", "t_offset"):
+        raise ValueError("expected per_view or t_offset multiview RoPE layout")
     if model.get("view_embed_mode") != "additive":
         raise ValueError("expected additive view embeddings")
     if any(k in model for k in ("video_rope_axes", "audio_rope_axes")):
